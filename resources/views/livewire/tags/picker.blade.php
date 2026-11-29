@@ -557,7 +557,11 @@ new class extends Component
             @endforeach
         </div>
 
-        <flux:error name="tagIds" />
+        {{-- No <flux:error name="tagIds"> here, on purpose (issue #170). The required-tag
+             rule lives in the parent form, so the error lands in the PARENT's error bag;
+             this child's bag stays empty and an error tag here never showed anything — a
+             Czech organiser saw the save bounce with no message at all. Each form that
+             embeds the picker renders the error itself, right below it. --}}
     </flux:field>
 
     {{-- Resting state shows only featured tags; typing reveals the rest. --}}

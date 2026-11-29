@@ -556,6 +556,9 @@ class extends Component
                 type="meetup_event"
                 :required="$this->tagsRequired"
             />
+            {{-- The required-tag rule is validated here, so its error is in this
+                 component's bag, not the picker's — it has to be rendered here (#170). --}}
+            <flux:error name="tagIds"/>
         </flux:fieldset>
 
         <!-- Form Actions -->

@@ -87,7 +87,10 @@ it('requires a tag for a czech city but not a german one', function () {
     fillCourseEvent(
         Livewire::test('courses.create-edit-events', ['course' => $course]),
         cityInCountry('cz')
-    )->set('tagIds', [])->call('save')->assertHasErrors('tagIds');
+    )->set('tagIds', [])->call('save')->assertHasErrors('tagIds')
+        // Issue #170: the error must be rendered by the form itself; the picker is a
+        // child component with its own, empty error bag.
+        ->assertSee(__('Bitte wähle mindestens einen Tag.'));
 
     fillCourseEvent(
         Livewire::test('courses.create-edit-events', ['course' => $course]),
