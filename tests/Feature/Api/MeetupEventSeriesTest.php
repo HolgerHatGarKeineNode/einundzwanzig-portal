@@ -240,3 +240,48 @@ it('creates a single event when recurrence_type is set but no end date', functio
 
     expect(MeetupEvent::where('meetup_id', $meetup->id)->count())->toBe(1);
 });
+
+it('keeps the deprecated link on every occurrence when a client sends only link (issue #165)', function () {
+    /*
+     * The series action no longer copies the `link` column; it folds `link` into
+     * `links` instead. A client that never moved to `links` must still get its link
+     * on every occurrence, in both columns.
+     */
+    Sanctum::actingAs($user = User::factory()->create());
+    $meetup = Meetup::factory()->create(['created_by' => $user->id]);
+
+    $this->postJson('/api/meetup-events', [
+        'meetup_id' => $meetup->id,
+        'start' => '2026-07-01 18:00:00',
+        'link' => 'https://einundzwanzig.space',
+        'recurrence_type' => 'weekly',
+        'recurrence_end_date' => '2026-07-15 18:00:00',
+    ])->assertCreated();
+
+    $events = MeetupEvent::where('meetup_id', $meetup->id)->get();
+
+    expect($events)->toHaveCount(3);
+    foreach ($events as $event) {
+        expect($event->link)->toBe('https://einundzwanzig.space')
+            ->and($event->links)->toBe([['url' => 'https://einundzwanzig.space']]);
+    }
+});
+
+it('lets links win over link in a series, as the model mirror does on save (issue #165)', function () {
+    Sanctum::actingAs($user = User::factory()->create());
+    $meetup = Meetup::factory()->create(['created_by' => $user->id]);
+
+    $this->postJson('/api/meetup-events', [
+        'meetup_id' => $meetup->id,
+        'start' => '2026-07-01 18:00:00',
+        'link' => 'https://ignored.example',
+        'links' => [['url' => 'https://first.example'], ['url' => 'https://second.example']],
+        'recurrence_type' => 'weekly',
+        'recurrence_end_date' => '2026-07-08 18:00:00',
+    ])->assertCreated();
+
+    foreach (MeetupEvent::where('meetup_id', $meetup->id)->get() as $event) {
+        expect($event->link)->toBe('https://first.example')
+            ->and($event->links)->toHaveCount(2);
+    }
+});

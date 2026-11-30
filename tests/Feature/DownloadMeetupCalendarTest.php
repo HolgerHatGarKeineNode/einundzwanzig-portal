@@ -471,3 +471,30 @@ it('scopes the feed to the selected country when the stored country code is uppe
     expect(substr_count($ics, 'BEGIN:VEVENT'))->toBe(1)
         ->and($ics)->toContain('SUMMARY:German Event');
 });
+
+it('takes the URL property from the first entry of links (issue #165)', function () {
+    $meetup = Meetup::factory()->create(['city_id' => $this->city->id]);
+    MeetupEvent::factory()->create([
+        'meetup_id' => $meetup->id,
+        'start' => now()->addWeek(),
+        'links' => [['url' => 'https://first.example/event'], ['url' => 'https://second.example']],
+    ]);
+
+    $event = explode('BEGIN:VEVENT', unfoldIcs(test()->get('http://portal.einundzwanzig.space/stream-calendar')->getContent()))[1];
+
+    expect($event)->toContain('URL:https://first.example/event')
+        ->not->toContain('second.example');
+});
+
+it('still writes the URL of a row the links backfill never reached (issue #165)', function () {
+    $meetup = Meetup::factory()->create(['city_id' => $this->city->id]);
+    $id = MeetupEvent::factory()->create(['meetup_id' => $meetup->id, 'start' => now()->addWeek()])->id;
+
+    // A pre-#70 row: only the deprecated column is set. Written past the model, whose
+    // mirror would otherwise fill `links` back in.
+    DB::table('meetup_events')->where('id', $id)->update(['link' => 'https://legacy.example', 'links' => null]);
+
+    $event = explode('BEGIN:VEVENT', unfoldIcs(test()->get('http://portal.einundzwanzig.space/stream-calendar')->getContent()))[1];
+
+    expect($event)->toContain('URL:https://legacy.example');
+});

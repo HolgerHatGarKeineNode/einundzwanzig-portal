@@ -40,11 +40,10 @@ class CreateMeetupEventSeries
         'title',
         'location',
         'description',
-        // `link` is the deprecated single link (issue #70) and stays because the API
-        // still accepts it; `links` is the list every occurrence of the series carries.
-        // Without the second entry a series created with `links` would come out with
-        // none — the model's link/links mirror cannot recover what was never copied.
-        'link',
+        // `links` is the list every occurrence of the series carries. The deprecated
+        // single `link` (issue #70) is not copied as a column of its own any more
+        // (issue #165): handle() folds it into `links` when a client sends only `link`,
+        // and the model mirrors entry one back into the column.
         'links',
         'osm_type',
         'osm_id',
@@ -81,6 +80,15 @@ class CreateMeetupEventSeries
         $duration = isset($data['end']) && $data['end'] !== null
             ? (int) $start->diffInSeconds(Carbon::parse($data['end']))
             : null;
+
+        /*
+         * A client that still sends only the deprecated `link` keeps its link: it becomes
+         * the one-entry list it always stood for. When `links` is present — an empty
+         * list included — it wins, exactly as the model's mirror lets it win on save.
+         */
+        if (! array_key_exists('links', $data) || $data['links'] === null) {
+            $data['links'] = isset($data['link']) ? [$data['link']] : null;
+        }
 
         $shared = [
             ...collect(self::COPIED_COLUMNS)

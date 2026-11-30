@@ -559,7 +559,9 @@ class Meetup extends Model implements HasMedia
                     'osm_id' => $nextEvent->osm_id,
                     'osm_address' => $nextEvent->osm_address,
                     'description' => $nextEvent->description,
-                    'link' => $nextEvent->link,
+                    // Read from `links` (issue #165); same value as the deprecated
+                    // `link` column, which the model keeps as a mirror of entry one.
+                    'link' => $nextEvent->linkList()[0]['url'] ?? null,
                     // null = Teilnehmerzahl öffentlich verborgen (attendees_public=false).
                     'attendees' => $this->attendees_public ? $nextEvent->attendeesCount() : null,
                     'might_attendees' => $this->attendees_public ? $nextEvent->mightAttendeesCount() : null,

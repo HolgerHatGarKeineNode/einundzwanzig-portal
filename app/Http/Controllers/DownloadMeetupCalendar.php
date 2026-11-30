@@ -282,8 +282,12 @@ class DownloadMeetupCalendar extends Controller
             $entry->description($description);
         }
 
-        if ($event->link) {
-            $entry->url($event->link);
+        // The first entry of `links`, not the deprecated `link` column (issue #165).
+        // linkList() falls back to `link` for a row the #70 backfill never reached, so
+        // the URL is the same one the mirror column holds.
+        $firstLink = $event->linkList()[0]['url'] ?? null;
+        if ($firstLink !== null) {
+            $entry->url($firstLink);
         }
 
         $logo = $event->meetup->getFirstMedia('logo');
