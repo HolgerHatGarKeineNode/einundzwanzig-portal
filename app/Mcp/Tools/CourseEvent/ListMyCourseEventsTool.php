@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools\CourseEvent;
 
+use App\Http\Resources\CourseEventResource;
 use App\Models\CourseEvent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -33,7 +34,18 @@ class ListMyCourseEventsTool extends Tool
             ->orderByDesc('from')
             ->get();
 
-        return Response::json($events);
+        /*
+         * Serialised through CourseEventResource so that listing a course event and then
+         * updating it hands an agent ONE key set (issue #146); the raw model used to
+         * miss every `*_iso` twin. `nostr_status` is not part of the resource, but the
+         * raw list carried it, so it stays here for existing consumers of this tool.
+         */
+        return Response::json(
+            $events->map(fn (CourseEvent $event): array => [
+                ...CourseEventResource::make($event)->resolve(),
+                'nostr_status' => $event->nostr_status,
+            ])->all()
+        );
     }
 
     /**

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Resources\CourseEventResource;
 use App\Mcp\Servers\EinundzwanzigServer;
 use App\Mcp\Tools\CourseEvent\CreateCourseEventTool;
 use App\Mcp\Tools\CourseEvent\ListMyCourseEventsTool;
@@ -101,4 +102,51 @@ it('returns only own course events in the mine list', function () {
     EinundzwanzigServer::actingAs($user)
         ->tool(ListMyCourseEventsTool::class)
         ->assertOk();
+});
+
+/**
+ * Reads the JSON body a tool answered with. TestResponse keeps it protected, and
+ * assertSee() can only match substrings, not compare key sets.
+ *
+ * @return array<int|string, mixed>
+ */
+function courseEventToolJson(Laravel\Mcp\Server\Testing\TestResponse $response): array
+{
+    $payload = Closure::bind(fn () => $this->response->toArray(), $response, $response::class)();
+
+    return json_decode($payload['result']['content'][0]['text'], true, flags: JSON_THROW_ON_ERROR);
+}
+
+it('lists course events with the key set the write tools return, plus nostr_status (issue #146)', function () {
+    /*
+     * An agent lists its course events, then updates one. Both answers must carry the
+     * same keys, or the agent is handed two shapes for one record. The expected set is
+     * taken from CourseEventResource itself, not a literal, so a field added to the
+     * resource cannot drift away from the list.
+     *
+     * The list also keeps every key the raw model serialisation used to carry, with
+     * the same values, so existing consumers of this tool see only additions.
+     * `nostr_status` is that one raw-only key.
+     */
+    $user = User::factory()->lecturer()->create();
+    $id = CourseEvent::factory()->create(['created_by' => $user->id])->id;
+    $event = CourseEvent::query()->with(['course:id,name', 'city:id,name'])->findOrFail($id);
+
+    $rows = courseEventToolJson(
+        EinundzwanzigServer::actingAs($user)->tool(ListMyCourseEventsTool::class)->assertOk()
+    );
+
+    expect($rows)->toHaveCount(1);
+    $row = $rows[0];
+
+    $resourceKeys = array_keys(CourseEventResource::make($event)->resolve());
+    expect(array_keys($row))->toEqualCanonicalizing([...$resourceKeys, 'nostr_status']);
+
+    $legacy = json_decode(json_encode($event), true);
+    foreach ($legacy as $key => $value) {
+        expect($row)->toHaveKey($key);
+        expect($row[$key])->toBe($value, "legacy key [{$key}] changed its value");
+    }
+
+    expect($row['from_iso'])->toBe($event->from->setTimezone('UTC')->toIso8601String());
 });
