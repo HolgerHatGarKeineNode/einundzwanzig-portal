@@ -157,3 +157,32 @@ it('returns 400 instead of 500 when the date path segment is not parseable', fun
     $this->getJson('/api/meetup-events/not-a-date')
         ->assertStatus(400);
 });
+
+it('carries links next to the deprecated link in next_event on GET /api/meetups (issue #165)', function () {
+    /*
+     * A client can only move off `link` once every payload that carries it also
+     * carries `links`. The nested next_event was the one that did not. `link` must
+     * stay unchanged beside it until the clients have moved.
+     */
+    fakeVereinMembersForMap();
+
+    $meetup = Meetup::factory()->creatorWithoutNostr()->create([
+        'city_id' => $this->city->id,
+        'visible_on_map' => true,
+        'name' => 'Linked Meetup',
+    ]);
+    MeetupEvent::factory()->create([
+        'meetup_id' => $meetup->id,
+        'start' => now()->addWeek(),
+        'links' => [['url' => 'https://first.example', 'label' => 'Stream'], ['url' => 'https://second.example']],
+    ]);
+
+    $nextEvent = collect($this->getJson('/api/meetups')->assertSuccessful()->json())
+        ->firstWhere('name', 'Linked Meetup')['next_event'];
+
+    expect($nextEvent['link'])->toBe('https://first.example')
+        ->and($nextEvent['links'])->toBe([
+            ['url' => 'https://first.example', 'label' => 'Stream'],
+            ['url' => 'https://second.example', 'label' => null],
+        ]);
+});

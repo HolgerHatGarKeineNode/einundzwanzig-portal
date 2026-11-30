@@ -562,6 +562,10 @@ class Meetup extends Model implements HasMedia
                     // Read from `links` (issue #165); same value as the deprecated
                     // `link` column, which the model keeps as a mirror of entry one.
                     'link' => $nextEvent->linkList()[0]['url'] ?? null,
+                    // The full list, in the shape MeetupEventResource gives it: every
+                    // entry has `url` and `label`, label null when there is none (issue
+                    // #165). Added next to `link`, which stays for existing consumers.
+                    'links' => $nextEvent->linkList(),
                     // null = Teilnehmerzahl öffentlich verborgen (attendees_public=false).
                     'attendees' => $this->attendees_public ? $nextEvent->attendeesCount() : null,
                     'might_attendees' => $this->attendees_public ? $nextEvent->mightAttendeesCount() : null,
