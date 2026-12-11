@@ -1,9 +1,10 @@
+> **Superseded.** The live Einundzwanzig Portal is the Rust rewrite: [einundzwanzig-portal-rust](https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust). The site stays at [portal.einundzwanzig.space](https://portal.einundzwanzig.space).
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 # Einundzwanzig Portal
 
-The code base behind [portal.einundzwanzig.space](https://portal.einundzwanzig.space) — the
-Bitcoin meetup, course and library portal of the Einundzwanzig community.
+Archived PHP/Laravel code base of the Einundzwanzig Portal (Bitcoin meetups, courses and library). The live site [portal.einundzwanzig.space](https://portal.einundzwanzig.space) runs on the [Rust rewrite](https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust).
 
 ### Hosted:
 
