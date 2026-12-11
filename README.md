@@ -1,10 +1,30 @@
-> **Superseded.** The live Einundzwanzig Portal is the Rust rewrite: [einundzwanzig-portal-rust](https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust). The site stays at [portal.einundzwanzig.space](https://portal.einundzwanzig.space).
+<p align="center">
+  <a href="https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust">
+    <img alt="ARCHIVED. The live portal is einundzwanzig-portal-rust" src="https://img.shields.io/badge/ARCHIVED-live%20portal%20is%20einundzwanzig--portal--rust-critical?style=for-the-badge&labelColor=111111">
+  </a>
+</p>
+
+<h1 align="center">ARCHIVIERT</h1>
+
+<h2 align="center">Die Live-Version ist <a href="https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust">einundzwanzig-portal-rust</a></h2>
+
+<h2 align="center">The live version is <a href="https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust">einundzwanzig-portal-rust</a></h2>
+
+<p align="center"><a href="https://portal.einundzwanzig.space"><strong>portal.einundzwanzig.space</strong></a> läuft auf der Rust-Neufassung, nicht auf diesem PHP/Laravel-Repository.<br>
+That site runs on the Rust rewrite, not on this PHP/Laravel repository.</p>
+
+> [!CAUTION]
+> **Nicht das Live-Portal. / Not the live portal.**
+>
+> Dieses PHP/Laravel-Repository ist archiviert. Der laufende Code ist die Rust-Neufassung oben.
+>
+> This PHP/Laravel repository is archived. The running code is the Rust rewrite linked above.
+
+---
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-# Einundzwanzig Portal
-
-Archived PHP/Laravel code base of the Einundzwanzig Portal (Bitcoin meetups, courses and library). The live site [portal.einundzwanzig.space](https://portal.einundzwanzig.space) runs on the [Rust rewrite](https://github.com/HolgerHatGarKeineNode/einundzwanzig-portal-rust).
+## Einundzwanzig Portal
 
 ### Hosted:
 
